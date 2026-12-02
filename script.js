@@ -237,8 +237,10 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/DXM6PE9SF6'
   // ===== форма → Cloudflare Worker → Telegram =====
   const form = $('#leadForm');
   const status = $('#formStatus');
+  let sent = false, sending = false;
   form?.addEventListener('submit', async e => {
     e.preventDefault();
+    if (sent || sending) return;
     const btn = form.querySelector('button[type="submit"]');
     const orig = btn.textContent;
     const fd = new FormData(form);
@@ -259,6 +261,7 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/DXM6PE9SF6'
     delete payload.consent;
     payload.source = 'Лендинг: юрист на аутсорсе';
     btn.disabled = true;
+    sending = true;
     btn.textContent = 'Отправляем...';
     try {
       const resp = await fetch(LEAD_ENDPOINT, {
@@ -267,15 +270,19 @@ const LEAD_ENDPOINT = 'https://lead-relay.leestygpt.workers.dev/lead/DXM6PE9SF6'
         body: JSON.stringify(payload),
       });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      status.textContent = 'Заявка отправлена. Отвечу в рабочее время, с 9 до 19.';
+      sent = true;
       form.reset();
+      form.querySelectorAll('.field, .check').forEach(el => { el.style.display = 'none'; });
+      btn.style.display = 'none';
+      status.classList.remove('is-err');
+      status.textContent = 'Спасибо, заявка отправлена. Отвечу в рабочее время, каждый день с 9 до 19.';
     } catch (err) {
       console.error(err);
-      status.textContent = 'Не получилось отправить. Напишите в Telegram: @daniladenisovvv';
+      status.textContent = 'Связь прервалась, заявка могла не дойти. Попробуйте ещё раз или напишите в Telegram: @daniladenisovvv';
       status.classList.add('is-err');
     } finally {
-      btn.disabled = false;
-      btn.textContent = orig;
+      sending = false;
+      if (!sent) { btn.disabled = false; btn.textContent = orig; }
     }
   });
 })();
