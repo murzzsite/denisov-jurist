@@ -363,3 +363,15 @@ h2 { font-size: var(--step-h2); text-wrap: balance; }
   .photo__cap-in { transition: none; }
   .ticker__track { transform: none !important; }
 }
+
+/* Памятка для консультации */
+.memo { padding: clamp(80px, 12vh, 150px) var(--m) 0; }
+.memo__wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 112px); max-width: 1500px; margin-inline: auto; align-items: start; }
+.memo h2 { font-size: var(--step-h2); line-height: 1.08; color: var(--navy); }
+.memo__lead { margin-top: 20px; max-width: 36ch; color: var(--muted); }
+.memo__list { margin: 0; padding: 0; list-style: none; counter-reset: memo; border-top: 1px solid var(--surface-2); }
+.memo__list li { counter-increment: memo; display: grid; grid-template-columns: 56px 1fr; padding: 22px 0; border-bottom: 1px solid var(--surface-2); }
+.memo__list li::before { content: counter(memo); grid-row: span 2; font: 400 var(--step-lead)/1.3 var(--serif); color: var(--navy); }
+.memo__list b { font-weight: 500; font-size: var(--step-lead); line-height: 1.3; }
+.memo__list span { color: var(--muted); margin-top: 6px; }
+@media (max-width: 900px) { .memo__wrap { grid-template-columns: 1fr; } .memo__list li { grid-template-columns: 40px 1fr; } }
